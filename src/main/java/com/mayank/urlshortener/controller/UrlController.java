@@ -8,12 +8,19 @@ import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
+import com.mayank.urlshortener.dto.MyUrlResponse;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/url")
 public class UrlController {
 
     private final UrlService urlService;
+    @GetMapping("/my-urls")
+    public List<MyUrlResponse> getMyUrls() {
+
+        return urlService.getMyUrls();
+    }
 
     public UrlController(
             UrlService urlService) {

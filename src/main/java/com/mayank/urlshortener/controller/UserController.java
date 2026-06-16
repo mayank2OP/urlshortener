@@ -24,13 +24,7 @@ public class UserController {
         return userService.getUserById(id);
     }
 
-    @PostMapping
-    public UserResponse createUser(
-            @Valid @RequestBody UserRegistrationRequest request) {
-
-        return userService.createUser(request);
-    }
-
+  
     @GetMapping
     public List<User> getUsers() {
         return userService.getAllUsers();

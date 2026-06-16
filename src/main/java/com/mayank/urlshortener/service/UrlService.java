@@ -9,6 +9,9 @@ import com.mayank.urlshortener.repository.UrlRepository;
 import com.mayank.urlshortener.util.Base62Generator;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import com.mayank.urlshortener.entity.User;
+import java.util.List;
+import com.mayank.urlshortener.dto.MyUrlResponse;
 
 import java.time.LocalDateTime;
 
@@ -17,11 +20,34 @@ public class UrlService {
 
     @Value("${app.base-url}")
     private String baseUrl;
+    
+    private final UserService userService;
 
     private final UrlRepository urlRepository;
 
-    public UrlService(UrlRepository urlRepository) {
+    public UrlService(
+            UrlRepository urlRepository,
+            UserService userService) {
+
         this.urlRepository = urlRepository;
+        this.userService = userService;
+    }
+    public List<MyUrlResponse> getMyUrls() {
+
+        User currentUser =
+                userService.getCurrentUser();
+
+        return urlRepository
+                .findByUser(currentUser)
+                .stream()
+                .map(url ->
+                        new MyUrlResponse(
+                                url.getId(),
+                                url.getLongUrl(),
+                                url.getShortCode(),
+                                url.getClickCount()
+                        ))
+                .toList();
     }
 
     public UrlResponse shortenUrl(
@@ -35,6 +61,10 @@ public class UrlService {
         while (urlRepository.existsByShortCode(shortCode));
 
         Url url = new Url();
+        User currentUser =
+                userService.getCurrentUser();
+
+        url.setUser(currentUser);
 
         url.setLongUrl(request.getLongUrl());
         url.setShortCode(shortCode);

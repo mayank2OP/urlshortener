@@ -7,10 +7,12 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import java.time.LocalDateTime;
+import com.mayank.urlshortener.exception.EmailAlreadyExistsException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 import java.time.LocalDateTime;
+import com.mayank.urlshortener.exception.InvalidCredentialsException;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -18,6 +20,7 @@ import java.util.Map;
 public class GlobalExceptionHandler {
 	@ExceptionHandler(UrlNotFoundException.class)
 	public ResponseEntity<ErrorResponse>
+	
 	handleUrlNotFound(
 	        UrlNotFoundException ex) {
 
@@ -30,6 +33,38 @@ public class GlobalExceptionHandler {
 	    return new ResponseEntity<>(
 	            response,
 	            HttpStatus.NOT_FOUND);
+	}
+	
+	@ExceptionHandler(
+	        InvalidCredentialsException.class)
+	public ResponseEntity<ErrorResponse>
+	handleInvalidCredentials(
+	        InvalidCredentialsException ex) {
+
+	    ErrorResponse response =
+	            new ErrorResponse(
+	                    LocalDateTime.now(),
+	                    HttpStatus.UNAUTHORIZED.value(),
+	                    ex.getMessage());
+
+	    return new ResponseEntity<>(
+	            response,
+	            HttpStatus.UNAUTHORIZED);
+	}
+	@ExceptionHandler(EmailAlreadyExistsException.class)
+	public ResponseEntity<ErrorResponse>
+	handleEmailAlreadyExists(
+	        EmailAlreadyExistsException ex) {
+
+	    ErrorResponse response =
+	            new ErrorResponse(
+	                    LocalDateTime.now(),
+	                    HttpStatus.BAD_REQUEST.value(),
+	                    ex.getMessage());
+
+	    return new ResponseEntity<>(
+	            response,
+	            HttpStatus.BAD_REQUEST);
 	}
 
     @ExceptionHandler(UserNotFoundException.class)
