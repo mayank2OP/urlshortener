@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>URL Shortener Dashboard</title>
+
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<div class="dashboard-container">
+
+    <h1>🔗 URL Shortener Dashboard</h1>
+
+    <p class="subtitle">
+        Create, manage and track your shortened URLs
+    </p>
+
+    <div class="url-form">
+
+        <input
+                type="text"
+                id="longUrl"
+                placeholder="Enter Long URL">
+
+        <button onclick="shortenUrl()">
+            Shorten
+        </button>
+
+    </div>
+
+    <h2>My URLs</h2>
+
+    <div class="table-wrapper">
+
+        <table id="urlTable">
+
+            <thead>
+            <tr>
+                <th>Original URL</th>
+                <th>Short URL</th>
+                <th>Clicks</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+
+            <tbody>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <div class="logout-section">
+        <button onclick="logout()">
+            Logout
+        </button>
+    </div>
+
+</div>
+
+<!-- Analytics Modal -->
+
+<div id="analyticsModal" class="modal">
+
+    <div class="modal-content">
+
+        <span
+                class="close-btn"
+                onclick="closeModal()">
+            &times;
+        </span>
+
+        <h2>URL Analytics</h2>
+
+        <div id="analyticsContent">
+
+        </div>
+
+    </div>
+
+</div>
+
+<script src="/js/dashboard.js"></script>
+
+</body>
+</html>

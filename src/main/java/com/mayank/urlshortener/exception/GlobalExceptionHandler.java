@@ -1,20 +1,14 @@
 package com.mayank.urlshortener.exception;
 
-import com.mayank.urlshortener.dto.ErrorResponse;
+import java.time.LocalDateTime;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-import java.time.LocalDateTime;
-import com.mayank.urlshortener.exception.EmailAlreadyExistsException;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 
-import java.time.LocalDateTime;
-import com.mayank.urlshortener.exception.InvalidCredentialsException;
-import java.util.HashMap;
-import java.util.Map;
+import com.mayank.urlshortener.dto.ErrorResponse;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -81,23 +75,28 @@ public class GlobalExceptionHandler {
                 response,
                 HttpStatus.NOT_FOUND);
     }
-
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<Map<String, String>>
+    public ResponseEntity<ErrorResponse>
     handleValidationErrors(
             MethodArgumentNotValidException ex) {
 
-        Map<String, String> errors = new HashMap<>();
-
-        ex.getBindingResult()
+        String message = ex.getBindingResult()
                 .getFieldErrors()
-                .forEach(error ->
-                        errors.put(
-                                error.getField(),
-                                error.getDefaultMessage()));
+                .stream()
+                .map(error -> error.getDefaultMessage())
+                .reduce((a, b) -> a + "\n" + b)
+                .orElse("Validation failed");
+
+        ErrorResponse response =
+                new ErrorResponse(
+                        LocalDateTime.now(),
+                        HttpStatus.BAD_REQUEST.value(),
+                        message
+                );
 
         return new ResponseEntity<>(
-                errors,
-                HttpStatus.BAD_REQUEST);
+                response,
+                HttpStatus.BAD_REQUEST
+        );
     }
 }

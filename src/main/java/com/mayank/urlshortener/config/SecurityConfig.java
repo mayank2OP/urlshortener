@@ -2,13 +2,14 @@ package com.mayank.urlshortener.config;
 
 import com.mayank.urlshortener.security.CustomUserDetailsService;
 import com.mayank.urlshortener.security.JwtAuthenticationFilter;
-import org.springframework.context.annotation.*;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.crypto.bcrypt.*;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.web.*;
+import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
@@ -38,8 +39,7 @@ public class SecurityConfig {
     }
 
     @Bean
-    public AuthenticationProvider
-    authenticationProvider() {
+    public AuthenticationProvider authenticationProvider() {
 
         DaoAuthenticationProvider provider =
                 new DaoAuthenticationProvider();
@@ -54,8 +54,7 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain
-    securityFilterChain(
+    public SecurityFilterChain securityFilterChain(
             HttpSecurity http)
             throws Exception {
 
@@ -65,8 +64,22 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth ->
                         auth
                                 .requestMatchers(
-                                        "/auth/**")
+                                        "/",
+                                        "/register",
+                                        "/dashboard",
+
+                                        "/css/**",
+                                        "/js/**",
+
+                                        "/auth/**",
+
+                                        "/swagger-ui/**",
+                                        "/v3/api-docs/**",
+
+                                        "/*"
+                                )
                                 .permitAll()
+
                                 .anyRequest()
                                 .authenticated())
                 .authenticationProvider(

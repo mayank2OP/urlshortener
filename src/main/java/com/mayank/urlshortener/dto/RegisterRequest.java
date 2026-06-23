@@ -10,13 +10,17 @@ import lombok.Setter;
 @Setter
 public class RegisterRequest {
 
-    @NotBlank
+    @NotBlank(message = "Name cannot be blank")
     private String name;
 
-    @Email
-    @NotBlank
+    @NotBlank(message = "Email cannot be blank")
+    @Email(message = "Invalid email address")
     private String email;
 
-    @Size(min = 8)
+    @NotBlank(message = "Password cannot be blank")
+    @Size(
+            min = 8,
+            message = "Password must be at least 8 characters"
+    )
     private String password;
 }

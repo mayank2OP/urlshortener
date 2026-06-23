@@ -44,8 +44,10 @@ public class UrlService {
                         new MyUrlResponse(
                                 url.getId(),
                                 url.getLongUrl(),
-                                url.getShortCode(),
-                                url.getClickCount()
+                                baseUrl + "/" + url.getShortCode(),
+                                url.getClickCount(),
+                                url.getCreatedAt(),
+                                url.getLastAccessed()
                         ))
                 .toList();
     }
