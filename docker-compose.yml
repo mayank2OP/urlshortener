@@ -1,42 +1,33 @@
 services:
-
-  mysql:
-    image: mysql:8.0
-
-    container_name: urlshortener-mysql
-
+  postgres:
+    image: postgres:17-alpine
     environment:
-      MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: url_shortener
-
+      POSTGRES_DB: linkforge
+      POSTGRES_USER: linkforge
+      POSTGRES_PASSWORD: linkforge
     ports:
-      - "3307:3306"
-
+      - "5432:5432"
     volumes:
-      - mysql_data:/var/lib/mysql
-
+      - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      test: ["CMD-SHELL", "pg_isready -U linkforge -d linkforge"]
       interval: 10s
       timeout: 5s
       retries: 10
 
   app:
     build: .
-
-    container_name: urlshortener-app
-
     depends_on:
-      mysql:
+      postgres:
         condition: service_healthy
-
     ports:
       - "8080:8080"
-
     environment:
-      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/url_shortener
-      SPRING_DATASOURCE_USERNAME: root
-      SPRING_DATASOURCE_PASSWORD: root
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/linkforge
+      SPRING_DATASOURCE_USERNAME: linkforge
+      SPRING_DATASOURCE_PASSWORD: linkforge
+      JWT_SECRET: local-development-secret-change-before-deploying
+      APP_BASE_URL: http://localhost:8080
 
 volumes:
-  mysql_data:
+  postgres_data:
