@@ -1,40 +1,53 @@
-# LinkForge
+<div align="center">
+  <img src="images/linkforge-banner.svg" alt="LinkForge — short links and useful insights" width="100%">
 
-[![Java](https://img.shields.io/badge/Java-21-orange.svg)](https://openjdk.org/projects/jdk/21/)
-[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5-brightgreen.svg)](https://spring.io/projects/spring-boot)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17%2B-336791.svg)](https://www.postgresql.org/)
-[![Docker](https://img.shields.io/badge/Docker-ready-2496ED.svg)](https://www.docker.com/)
-[![Live](https://img.shields.io/badge/demo-live-success.svg)](https://linkforge-mayank.onrender.com)
+  <h3>Forge memorable links. Understand every click.</h3>
 
-LinkForge is a full-stack URL shortener built as a single Spring Boot
-application. Spring MVC and Thymeleaf serve the responsive user interface,
-while Spring Security, JWT authentication, and PostgreSQL power the backend.
-There is no separate frontend application or JavaScript framework.
+  <p>
+    A production-ready URL shortener delivered as one focused
+    <strong>Spring Boot + Thymeleaf</strong> application.
+  </p>
 
-**Live demo:** [linkforge-mayank.onrender.com](https://linkforge-mayank.onrender.com)
+  <p>
+    <a href="https://linkforge-mayank.onrender.com"><strong>Try the live app →</strong></a>
+    &nbsp;&nbsp;·&nbsp;&nbsp;
+    <a href="#run-locally-with-docker"><strong>Run locally</strong></a>
+    &nbsp;&nbsp;·&nbsp;&nbsp;
+    <a href="#main-routes"><strong>Explore the API</strong></a>
+  </p>
 
-> The demo runs on Render's free tier. Its first request after inactivity can
-> take about one or two minutes while the service wakes up.
+  <p>
+    <a href="https://openjdk.org/projects/jdk/21/"><img src="https://img.shields.io/badge/Java-21-F89820?style=for-the-badge&logo=openjdk&logoColor=white" alt="Java 21"></a>
+    <a href="https://spring.io/projects/spring-boot"><img src="https://img.shields.io/badge/Spring_Boot-3.5-6DB33F?style=for-the-badge&logo=springboot&logoColor=white" alt="Spring Boot 3.5"></a>
+    <a href="https://www.postgresql.org/"><img src="https://img.shields.io/badge/PostgreSQL-17+-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL"></a>
+    <a href="https://www.docker.com/"><img src="https://img.shields.io/badge/Docker-ready-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker ready"></a>
+  </p>
+</div>
 
-## Highlights
+> [!NOTE]
+> The live demo uses Render's free tier. The first request after inactivity can
+> take one or two minutes while the Spring Boot service wakes up.
 
-- Create an account and sign in securely
-- Shorten and manage links from a responsive dashboard
-- Redirect short codes to their original destinations
-- Track click counts and link analytics
-- Authenticate API requests with JWT bearer tokens
-- Hash passwords with BCrypt
-- Validate requests and return structured error responses
-- Explore the API through Swagger/OpenAPI
-- Run the entire application locally with Docker Compose
+## Why LinkForge?
 
-## Screens
+| 🔗 Forge | 📊 Measure | 🔐 Protect | 🚀 Ship |
+| --- | --- | --- | --- |
+| Turn long destinations into memorable short URLs. | Track link activity from a clean personal dashboard. | JWT bearer authentication and BCrypt password hashing. | Dockerized and running with Render + Neon PostgreSQL. |
 
-| Sign in | Create an account |
-| --- | --- |
-| ![LinkForge sign-in page](images/login.png) | ![LinkForge registration page](images/register.png) |
+Unlike a split frontend/backend project, LinkForge keeps the complete product
+in one deployable service. Spring MVC renders the Thymeleaf pages, vanilla
+JavaScript drives the interactions, and the same application exposes the
+secured REST API.
 
-![LinkForge dashboard](images/dashboard.png)
+## Product tour
+
+### A focused sign-in experience
+
+![LinkForge polished sign-in page](images/login.png)
+
+### One workspace for every link
+
+![LinkForge polished dashboard](images/dashboard.png)
 
 ## Technology
 

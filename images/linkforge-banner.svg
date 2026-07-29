@@ -1,0 +1,59 @@
+<svg width="1440" height="480" viewBox="0 0 1440 480" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1440" y2="480" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#071120"/>
+      <stop offset="0.58" stop-color="#0B192B"/>
+      <stop offset="1" stop-color="#18253A"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="182" y1="102" x2="268" y2="188" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FF8A4C"/>
+      <stop offset="1" stop-color="#FF573D"/>
+    </linearGradient>
+    <linearGradient id="line" x1="931" y1="71" x2="1266" y2="407" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FF7146" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#5DA9FF" stop-opacity="0.18"/>
+    </linearGradient>
+    <filter id="glow" x="96" y="16" width="256" height="256" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="38"/>
+    </filter>
+    <filter id="softGlow" x="790" y="-70" width="660" height="620" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="55"/>
+    </filter>
+  </defs>
+
+  <rect width="1440" height="480" rx="28" fill="url(#background)"/>
+  <circle cx="224" cy="144" r="90" fill="#FF633F" fill-opacity="0.18" filter="url(#glow)"/>
+  <circle cx="1120" cy="236" r="220" fill="#255FA9" fill-opacity="0.17" filter="url(#softGlow)"/>
+
+  <g opacity="0.12">
+    <path d="M0 96H1440M0 192H1440M0 288H1440M0 384H1440" stroke="white"/>
+    <path d="M120 0V480M240 0V480M360 0V480M480 0V480M600 0V480M720 0V480M840 0V480M960 0V480M1080 0V480M1200 0V480M1320 0V480" stroke="white"/>
+  </g>
+
+  <rect x="88" y="72" width="72" height="72" rx="20" fill="url(#accent)"/>
+  <text x="124" y="117" text-anchor="middle" fill="white" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="800">LF</text>
+  <text x="180" y="120" fill="white" font-family="Arial, Helvetica, sans-serif" font-size="42" font-weight="760">LinkForge</text>
+
+  <text x="88" y="219" fill="#FF7B55" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" letter-spacing="3">LINKS THAT WORK HARDER</text>
+  <text x="88" y="284" fill="white" font-family="Arial, Helvetica, sans-serif" font-size="52" font-weight="760">Short links.</text>
+  <text x="88" y="345" fill="white" font-family="Arial, Helvetica, sans-serif" font-size="52" font-weight="760">Useful insights.</text>
+  <text x="91" y="393" fill="#AEBACB" font-family="Arial, Helvetica, sans-serif" font-size="20">One focused Spring Boot + Thymeleaf workspace.</text>
+
+  <g transform="translate(852 91)">
+    <path d="M108 101L167 42C194 15 238 15 265 42L287 64C314 91 314 135 287 162L250 199" stroke="url(#line)" stroke-width="30" stroke-linecap="round"/>
+    <path d="M277 178L218 237C191 264 147 264 120 237L98 215C71 188 71 144 98 117L135 80" stroke="url(#line)" stroke-width="30" stroke-linecap="round"/>
+    <path d="M158 178L228 108" stroke="#FF7951" stroke-width="30" stroke-linecap="round"/>
+    <circle cx="340" cy="48" r="7" fill="#61D3A4"/>
+    <circle cx="392" cy="252" r="5" fill="#FF7951"/>
+    <circle cx="42" cy="260" r="4" fill="#78B7FF"/>
+  </g>
+
+  <g transform="translate(888 382)">
+    <rect width="128" height="38" rx="19" fill="white" fill-opacity="0.08" stroke="white" stroke-opacity="0.14"/>
+    <text x="64" y="25" text-anchor="middle" fill="#DDE6F3" font-family="Arial, Helvetica, sans-serif" font-size="14">Spring Boot</text>
+    <rect x="140" width="112" height="38" rx="19" fill="white" fill-opacity="0.08" stroke="white" stroke-opacity="0.14"/>
+    <text x="196" y="25" text-anchor="middle" fill="#DDE6F3" font-family="Arial, Helvetica, sans-serif" font-size="14">Thymeleaf</text>
+    <rect x="264" width="120" height="38" rx="19" fill="white" fill-opacity="0.08" stroke="white" stroke-opacity="0.14"/>
+    <text x="324" y="25" text-anchor="middle" fill="#DDE6F3" font-family="Arial, Helvetica, sans-serif" font-size="14">PostgreSQL</text>
+  </g>
+</svg>
