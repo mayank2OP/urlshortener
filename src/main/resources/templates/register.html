@@ -3,54 +3,64 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Register</title>
-
+    <meta name="theme-color" content="#07111f">
+    <title>Create account · LinkForge</title>
     <link rel="stylesheet" href="/css/style.css">
 </head>
-<body>
+<body class="auth-page">
+<main class="auth-shell">
+    <section class="brand-panel" aria-labelledby="brand-title">
+        <a class="brand" href="/" aria-label="LinkForge home">
+            <span class="brand-mark" aria-hidden="true">LF</span>
+            <span>LinkForge</span>
+        </a>
+        <div class="brand-copy">
+            <span class="eyebrow">Build your link library</span>
+            <h1 id="brand-title">Every great destination deserves a better link.</h1>
+            <p>Keep your shared links concise, organized, and measurable without adding complexity to your workflow.</p>
+        </div>
+        <div class="feature-row" aria-label="Product highlights">
+            <div><strong>One place</strong><span>All your links</span></div>
+            <div><strong>Live data</strong><span>Click analytics</span></div>
+            <div><strong>Always on</strong><span>Reliable redirects</span></div>
+        </div>
+    </section>
 
-<div class="container">
-    <div class="card">
+    <section class="auth-panel" aria-labelledby="page-title">
+        <div class="auth-card">
+            <div class="auth-heading">
+                <span class="mobile-brand"><span class="brand-mark" aria-hidden="true">LF</span> LinkForge</span>
+                <p class="eyebrow">Get started</p>
+                <h2 id="page-title">Create your account</h2>
+                <p>Your first short link is only a minute away.</p>
+            </div>
 
-        <h1>Create Account</h1>
+            <div id="formMessage" class="form-message" role="alert" aria-live="polite" hidden></div>
 
-        <form id="registerForm">
+            <form id="registerForm" novalidate>
+                <div class="field">
+                    <label for="name">Full name</label>
+                    <input type="text" id="name" name="name" placeholder="Mayank Rawat" autocomplete="name" minlength="2" required>
+                </div>
+                <div class="field">
+                    <label for="email">Email address</label>
+                    <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" required>
+                </div>
+                <div class="field">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" placeholder="At least 8 characters" autocomplete="new-password" minlength="8" required>
+                    <span class="field-hint">Use 8 or more characters.</span>
+                </div>
+                <button class="primary-button" type="submit">
+                    <span class="button-label">Create account</span>
+                    <span class="button-arrow" aria-hidden="true">→</span>
+                </button>
+            </form>
 
-            <input
-                    type="text"
-                    id="name"
-                    placeholder="Name"
-                    required>
-
-            <input
-                    type="email"
-                    id="email"
-                    placeholder="Email"
-                    required>
-
-            <input
-                    type="password"
-                    id="password"
-                    placeholder="Password"
-                    required>
-
-            <button type="submit">
-                Register
-            </button>
-
-        </form>
-
-        <p>
-            Already have an account?
-            <a href="/">
-                Login
-            </a>
-        </p>
-
-    </div>
-</div>
-
+            <p class="auth-switch">Already have an account? <a href="/login">Sign in</a></p>
+        </div>
+    </section>
+</main>
 <script src="/js/register.js"></script>
-
 </body>
 </html>

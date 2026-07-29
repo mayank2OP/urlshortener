@@ -1,41 +1,55 @@
-const form = document.getElementById("loginForm");
+const loginForm = document.getElementById("loginForm");
+const loginMessage = document.getElementById("formMessage");
 
-form.addEventListener("submit", async (e) => {
+function showMessage(message) {
+    loginMessage.textContent = message;
+    loginMessage.hidden = false;
+}
 
-    e.preventDefault();
+function setSubmitting(isSubmitting) {
+    const button = loginForm.querySelector("button[type='submit']");
+    button.disabled = isSubmitting;
+    button.querySelector(".button-label").textContent = isSubmitting ? "Signing in…" : "Sign in";
+}
 
-    const email =
-        document.getElementById("email").value;
+loginForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    loginMessage.hidden = true;
 
-    const password =
-        document.getElementById("password").value;
-
-    const response = await fetch(
-        "/auth/login",
-        {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                email,
-                password
-            })
-        }
-    );
-
-    if (!response.ok) {
-        alert("Invalid credentials");
+    if (!loginForm.reportValidity()) {
         return;
     }
 
-    const data = await response.json();
+    setSubmitting(true);
 
-    localStorage.setItem(
-            "token",
-            data.token
-    );
+    try {
+        const response = await fetch("/auth/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                email: document.getElementById("email").value.trim(),
+                password: document.getElementById("password").value
+            })
+        });
 
-    window.location.href =
-            "/dashboard";
+        if (!response.ok) {
+            let message = "That email and password combination was not recognized.";
+            try {
+                const error = await response.json();
+                message = error.message || error.error || message;
+            } catch (_) {
+                // Keep the helpful default when the server has no JSON error body.
+            }
+            showMessage(message);
+            return;
+        }
+
+        const data = await response.json();
+        localStorage.setItem("token", data.token);
+        window.location.assign("/dashboard");
+    } catch (_) {
+        showMessage("We could not reach LinkForge. Check your connection and try again.");
+    } finally {
+        setSubmitting(false);
+    }
 });

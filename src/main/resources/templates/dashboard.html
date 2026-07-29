@@ -3,87 +3,116 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>URL Shortener Dashboard</title>
-
+    <meta name="theme-color" content="#07111f">
+    <title>Dashboard · LinkForge</title>
     <link rel="stylesheet" href="/css/style.css">
 </head>
-<body>
-
-<div class="dashboard-container">
-
-    <h1>🔗 URL Shortener Dashboard</h1>
-
-    <p class="subtitle">
-        Create, manage and track your shortened URLs
-    </p>
-
-    <div class="url-form">
-
-        <input
-                type="text"
-                id="longUrl"
-                placeholder="Enter Long URL">
-
-        <button onclick="shortenUrl()">
-            Shorten
-        </button>
-
-    </div>
-
-    <h2>My URLs</h2>
-
-    <div class="table-wrapper">
-
-        <table id="urlTable">
-
-            <thead>
-            <tr>
-                <th>Original URL</th>
-                <th>Short URL</th>
-                <th>Clicks</th>
-                <th>Actions</th>
-            </tr>
-            </thead>
-
-            <tbody>
-
-            </tbody>
-
-        </table>
-
-    </div>
-
-    <div class="logout-section">
-        <button onclick="logout()">
-            Logout
+<body class="dashboard-page">
+<header class="topbar">
+    <a class="brand" href="/dashboard" aria-label="LinkForge dashboard">
+        <span class="brand-mark" aria-hidden="true">LF</span>
+        <span>LinkForge</span>
+    </a>
+    <div class="topbar-actions">
+        <span class="status-pill"><span aria-hidden="true"></span> All systems ready</span>
+        <button class="icon-button logout-button" type="button" aria-label="Sign out">
+            <span aria-hidden="true">↗</span>
+            <span class="logout-label">Sign out</span>
         </button>
     </div>
+</header>
 
-</div>
+<main class="dashboard-shell">
+    <section class="dashboard-intro">
+        <div>
+            <p class="eyebrow">Your link workspace</p>
+            <h1>Make every link count.</h1>
+            <p>Create a polished short link, then watch how it performs.</p>
+        </div>
+        <div class="summary-cards" aria-label="Link summary">
+            <article>
+                <span>Total links</span>
+                <strong id="totalLinks">—</strong>
+            </article>
+            <article>
+                <span>Total clicks</span>
+                <strong id="totalClicks">—</strong>
+            </article>
+        </div>
+    </section>
 
-<!-- Analytics Modal -->
+    <section class="shorten-card" aria-labelledby="shorten-title">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">Create</p>
+                <h2 id="shorten-title">Forge a new short link</h2>
+            </div>
+            <span class="privacy-note">Only visible to you</span>
+        </div>
+        <form id="shortenForm" class="url-form" novalidate>
+            <label class="sr-only" for="longUrl">Long URL</label>
+            <div class="url-input-wrap">
+                <span aria-hidden="true">https://</span>
+                <input type="url" id="longUrl" name="longUrl" placeholder="Paste a long URL here" autocomplete="url" required>
+            </div>
+            <button class="primary-button" type="submit">
+                <span class="button-label">Shorten link</span>
+                <span class="button-arrow" aria-hidden="true">→</span>
+            </button>
+        </form>
+        <div id="urlFormMessage" class="form-message compact" role="alert" aria-live="polite" hidden></div>
+    </section>
 
-<div id="analyticsModal" class="modal">
-
-    <div class="modal-content">
-
-        <span
-                class="close-btn"
-                onclick="closeModal()">
-            &times;
-        </span>
-
-        <h2>URL Analytics</h2>
-
-        <div id="analyticsContent">
-
+    <section class="links-section" aria-labelledby="links-title">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">Library</p>
+                <h2 id="links-title">Your links</h2>
+            </div>
+            <span id="linkCountLabel" class="count-label">Loading links…</span>
         </div>
 
-    </div>
+        <div id="tableLoading" class="loading-state" aria-live="polite">
+            <span class="spinner" aria-hidden="true"></span>
+            <span>Loading your links…</span>
+        </div>
 
+        <div id="emptyState" class="empty-state" hidden>
+            <span class="empty-icon" aria-hidden="true">↗</span>
+            <h3>Your link library is ready</h3>
+            <p>Paste your first destination above to create a short link.</p>
+        </div>
+
+        <div id="tableWrapper" class="table-wrapper" hidden>
+            <table id="urlTable">
+                <thead>
+                <tr>
+                    <th scope="col">Destination</th>
+                    <th scope="col">Short link</th>
+                    <th scope="col">Clicks</th>
+                    <th scope="col"><span class="sr-only">Actions</span></th>
+                </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<div id="analyticsModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="analyticsTitle" hidden>
+    <div class="modal-content">
+        <button id="closeModalButton" class="close-button" type="button" aria-label="Close analytics">×</button>
+        <p class="eyebrow">Performance</p>
+        <h2 id="analyticsTitle">Link analytics</h2>
+        <div id="analyticsLoading" class="loading-state compact">
+            <span class="spinner" aria-hidden="true"></span>
+            <span>Loading analytics…</span>
+        </div>
+        <div id="analyticsContent" class="analytics-grid" hidden></div>
+    </div>
 </div>
 
+<div id="toastRegion" class="toast-region" aria-live="polite" aria-atomic="true"></div>
 <script src="/js/dashboard.js"></script>
-
 </body>
 </html>

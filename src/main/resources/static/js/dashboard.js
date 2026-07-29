@@ -1,189 +1,320 @@
 const token = localStorage.getItem("token");
 
 if (!token) {
-    window.location.href = "/login";
+    window.location.replace("/login");
 }
 
-async function shortenUrl() {
+const shortenForm = document.getElementById("shortenForm");
+const longUrlInput = document.getElementById("longUrl");
+const urlFormMessage = document.getElementById("urlFormMessage");
+const tableBody = document.querySelector("#urlTable tbody");
+const tableLoading = document.getElementById("tableLoading");
+const tableWrapper = document.getElementById("tableWrapper");
+const emptyState = document.getElementById("emptyState");
+const modal = document.getElementById("analyticsModal");
+const modalCloseButton = document.getElementById("closeModalButton");
+let lastFocusedElement = null;
 
-    const longUrl =
-        document.getElementById("longUrl").value.trim();
-
-    if (!longUrl) {
-        alert("Please enter a URL");
-        return;
-    }
-
-    const response = await fetch(
-        "/api/url/shorten",
-        {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "Authorization": "Bearer " + token
-            },
-            body: JSON.stringify({
-                longUrl: longUrl
-            })
-        }
-    );
-
-    if (!response.ok) {
-        alert("Failed to shorten URL");
-        return;
-    }
-
-    document.getElementById("longUrl").value = "";
-
-    await loadUrls();
+function authHeaders(extraHeaders = {}) {
+    return {
+        ...extraHeaders,
+        "Authorization": `Bearer ${token}`
+    };
 }
 
-async function loadUrls() {
-
-    const response = await fetch(
-        "/api/url/my-urls",
-        {
-            headers: {
-                "Authorization": "Bearer " + token
-            }
-        }
-    );
-
-    if (!response.ok) {
-        alert("Unable to load URLs");
-        return;
+function handleUnauthorized(response) {
+    if (response.status === 401 || response.status === 403) {
+        localStorage.removeItem("token");
+        window.location.replace("/login");
+        return true;
     }
+    return false;
+}
 
-    const urls = await response.json();
+function showFormMessage(message) {
+    urlFormMessage.textContent = message;
+    urlFormMessage.hidden = false;
+}
 
-    const tbody =
-        document.querySelector("#urlTable tbody");
+function showToast(message, type = "success") {
+    const toast = document.createElement("div");
+    toast.className = `toast${type === "error" ? " error" : ""}`;
+    toast.textContent = message;
+    document.getElementById("toastRegion").appendChild(toast);
+    setTimeout(() => toast.remove(), 2600);
+}
 
-    tbody.innerHTML = "";
+function formatDate(value) {
+    if (!value) {
+        return "Never";
+    }
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) {
+        return value;
+    }
+    return new Intl.DateTimeFormat(undefined, {
+        dateStyle: "medium",
+        timeStyle: "short"
+    }).format(date);
+}
 
-    urls.forEach(url => {
+function getHostname(value) {
+    try {
+        return new URL(value).hostname.replace(/^www\./, "");
+    } catch (_) {
+        return "Destination";
+    }
+}
 
-        tbody.innerHTML += `
-            <tr>
+function createLinkCell(url) {
+    const cell = document.createElement("td");
+    cell.className = "destination";
 
-                <td class="long-url">
-                    <a href="${url.longUrl}" target="_blank">
-                        ${url.longUrl}
-                    </a>
-                </td>
+    const link = document.createElement("a");
+    link.href = url.longUrl;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = url.longUrl;
+    link.title = url.longUrl;
 
-                <td>
-                    <a href="${url.shortUrl}" target="_blank">
-                        ${url.shortUrl}
-                    </a>
-                </td>
+    const meta = document.createElement("span");
+    meta.textContent = `${getHostname(url.longUrl)} · Added ${formatDate(url.createdAt)}`;
 
-                <td>
-                    ${url.clickCount}
-                </td>
+    cell.append(link, meta);
+    return cell;
+}
 
-                <td>
+function createShortLinkCell(url) {
+    const cell = document.createElement("td");
+    const link = document.createElement("a");
+    link.className = "short-link";
+    link.href = url.shortUrl;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = url.shortUrl;
+    link.title = url.shortUrl;
+    cell.appendChild(link);
+    return cell;
+}
 
-                    <button onclick="copyUrl('${url.shortUrl}')">
-                        Copy
-                    </button>
+function createActionsCell(url) {
+    const cell = document.createElement("td");
+    cell.className = "row-actions";
 
-                    <button onclick="showAnalytics(${url.id})">
-                        Analytics
-                    </button>
+    const copyButton = document.createElement("button");
+    copyButton.type = "button";
+    copyButton.className = "table-button";
+    copyButton.textContent = "Copy";
+    copyButton.addEventListener("click", () => copyUrl(url.shortUrl));
 
-                </td>
+    const analyticsButton = document.createElement("button");
+    analyticsButton.type = "button";
+    analyticsButton.className = "table-button";
+    analyticsButton.textContent = "Analytics";
+    analyticsButton.addEventListener("click", () => showAnalytics(url.id, analyticsButton));
 
-            </tr>
-        `;
+    cell.append(copyButton, analyticsButton);
+    return cell;
+}
+
+function renderUrls(urls) {
+    tableBody.replaceChildren();
+
+    urls.forEach((url) => {
+        const row = document.createElement("tr");
+        const clicksCell = document.createElement("td");
+        clicksCell.className = "click-count";
+        clicksCell.textContent = Number(url.clickCount || 0).toLocaleString();
+        row.append(createLinkCell(url), createShortLinkCell(url), clicksCell, createActionsCell(url));
+        tableBody.appendChild(row);
     });
+
+    const totalClicks = urls.reduce((sum, url) => sum + Number(url.clickCount || 0), 0);
+    document.getElementById("totalLinks").textContent = urls.length.toLocaleString();
+    document.getElementById("totalClicks").textContent = totalClicks.toLocaleString();
+    document.getElementById("linkCountLabel").textContent = `${urls.length} ${urls.length === 1 ? "link" : "links"}`;
+    tableLoading.hidden = true;
+    emptyState.hidden = urls.length !== 0;
+    tableWrapper.hidden = urls.length === 0;
 }
 
-function copyUrl(shortUrl) {
+async function loadUrls({ quiet = false } = {}) {
+    if (!quiet) {
+        tableLoading.hidden = false;
+        tableWrapper.hidden = true;
+        emptyState.hidden = true;
+    }
 
-    navigator.clipboard.writeText(shortUrl);
+    try {
+        const response = await fetch("/api/url/my-urls", {
+            headers: authHeaders()
+        });
 
-    showToast("Short URL copied!");
-}
-
-async function showAnalytics(id) {
-
-    const response = await fetch(
-        `/api/url/analytics/${id}`,
-        {
-            headers: {
-                "Authorization": "Bearer " + token
-            }
+        if (handleUnauthorized(response)) {
+            return;
         }
-    );
+        if (!response.ok) {
+            throw new Error("Unable to load URLs");
+        }
 
-    if (!response.ok) {
-        alert("Unable to load analytics");
+        renderUrls(await response.json());
+    } catch (_) {
+        tableLoading.hidden = true;
+        document.getElementById("linkCountLabel").textContent = "Unavailable";
+        if (!quiet) {
+            emptyState.hidden = false;
+            emptyState.querySelector("h3").textContent = "We could not load your links";
+            emptyState.querySelector("p").textContent = "Please check your connection and refresh the page.";
+        }
+        showToast("Could not refresh your links.", "error");
+    }
+}
+
+shortenForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    urlFormMessage.hidden = true;
+
+    let longUrl = longUrlInput.value.trim();
+    if (longUrl && !/^https?:\/\//i.test(longUrl)) {
+        longUrl = `https://${longUrl}`;
+    }
+
+    try {
+        const parsedUrl = new URL(longUrl);
+        if (!["http:", "https:"].includes(parsedUrl.protocol)) {
+            throw new Error("Unsupported protocol");
+        }
+    } catch (_) {
+        showFormMessage("Enter a valid web address, such as example.com/article.");
+        longUrlInput.focus();
         return;
     }
 
-    const analytics = await response.json();
+    const button = shortenForm.querySelector("button[type='submit']");
+    button.disabled = true;
+    button.querySelector(".button-label").textContent = "Forging link…";
 
-    document.getElementById("analyticsContent").innerHTML = `
-        <p><strong>Clicks:</strong> ${analytics.clickCount}</p>
+    try {
+        const response = await fetch("/api/url/shorten", {
+            method: "POST",
+            headers: authHeaders({ "Content-Type": "application/json" }),
+            body: JSON.stringify({ longUrl })
+        });
 
-        <p><strong>Created:</strong><br>
-        ${analytics.createdAt}</p>
+        if (handleUnauthorized(response)) {
+            return;
+        }
+        if (!response.ok) {
+            let message = "We could not shorten that URL. Please try again.";
+            try {
+                const error = await response.json();
+                message = error.message || error.error || message;
+            } catch (_) {
+                // Keep the default message when no JSON body is provided.
+            }
+            showFormMessage(message);
+            return;
+        }
 
-        <p><strong>Last Accessed:</strong><br>
-        ${analytics.lastAccessed ?? "Never"}</p>
+        longUrlInput.value = "";
+        showToast("Your new short link is ready.");
+        await loadUrls({ quiet: true });
+    } catch (_) {
+        showFormMessage("We could not reach LinkForge. Check your connection and try again.");
+    } finally {
+        button.disabled = false;
+        button.querySelector(".button-label").textContent = "Shorten link";
+    }
+});
 
-        <p><strong>Expiry Date:</strong><br>
-        ${analytics.expiryDate ?? "No Expiry"}</p>
-    `;
+async function copyUrl(shortUrl) {
+    try {
+        await navigator.clipboard.writeText(shortUrl);
+        showToast("Short link copied.");
+    } catch (_) {
+        const fallback = document.createElement("textarea");
+        fallback.value = shortUrl;
+        fallback.setAttribute("readonly", "");
+        fallback.style.position = "fixed";
+        fallback.style.opacity = "0";
+        document.body.appendChild(fallback);
+        fallback.select();
+        document.execCommand("copy");
+        fallback.remove();
+        showToast("Short link copied.");
+    }
+}
 
-    document.getElementById("analyticsModal")
-        .style.display = "flex";
+function addAnalyticsItem(label, value, primary = false) {
+    const item = document.createElement("div");
+    item.className = `analytics-item${primary ? " primary" : ""}`;
+    const labelElement = document.createElement("span");
+    labelElement.textContent = label;
+    const valueElement = document.createElement("strong");
+    valueElement.textContent = value;
+    item.append(labelElement, valueElement);
+    document.getElementById("analyticsContent").appendChild(item);
+}
+
+async function showAnalytics(id, trigger) {
+    lastFocusedElement = trigger;
+    modal.hidden = false;
+    document.body.style.overflow = "hidden";
+    document.getElementById("analyticsLoading").hidden = false;
+    const content = document.getElementById("analyticsContent");
+    content.hidden = true;
+    content.replaceChildren();
+    modalCloseButton.focus();
+
+    try {
+        const response = await fetch(`/api/url/analytics/${id}`, {
+            headers: authHeaders()
+        });
+
+        if (handleUnauthorized(response)) {
+            return;
+        }
+        if (!response.ok) {
+            throw new Error("Unable to load analytics");
+        }
+
+        const analytics = await response.json();
+        addAnalyticsItem("Total clicks", Number(analytics.clickCount || 0).toLocaleString(), true);
+        addAnalyticsItem("Created", formatDate(analytics.createdAt));
+        addAnalyticsItem("Last accessed", formatDate(analytics.lastAccessed));
+        addAnalyticsItem("Expires", analytics.expiryDate ? formatDate(analytics.expiryDate) : "No expiry");
+        document.getElementById("analyticsLoading").hidden = true;
+        content.hidden = false;
+    } catch (_) {
+        closeModal();
+        showToast("Could not load link analytics.", "error");
+    }
 }
 
 function closeModal() {
-
-    document.getElementById("analyticsModal")
-        .style.display = "none";
+    modal.hidden = true;
+    document.body.style.overflow = "";
+    if (lastFocusedElement) {
+        lastFocusedElement.focus();
+    }
 }
 
-window.onclick = function(event) {
-
-    const modal =
-        document.getElementById("analyticsModal");
-
+modalCloseButton.addEventListener("click", closeModal);
+modal.addEventListener("click", (event) => {
     if (event.target === modal) {
         closeModal();
     }
-};
-
-function showToast(message) {
-
-    const toast =
-        document.createElement("div");
-
-    toast.className = "toast";
-
-    toast.innerText = message;
-
-    document.body.appendChild(toast);
-
-    setTimeout(() => {
-        toast.remove();
-    }, 2000);
-}
-
-function logout() {
-
-    localStorage.removeItem("token");
-
-    window.location.href = "/login";
-}
-
-window.onload = () => {
-    loadUrls();
-};
-
-window.addEventListener("focus", () => {
-    loadUrls();
 });
+document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !modal.hidden) {
+        closeModal();
+    }
+});
+
+document.querySelector(".logout-button").addEventListener("click", () => {
+    localStorage.removeItem("token");
+    window.location.assign("/login");
+});
+
+loadUrls();
+window.addEventListener("focus", () => loadUrls({ quiet: true }));
