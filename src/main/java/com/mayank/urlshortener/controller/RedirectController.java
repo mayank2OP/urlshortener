@@ -19,15 +19,17 @@ public class RedirectController {
     public ResponseEntity<Void> redirect(
             @PathVariable String shortCode) {
 
-        String longUrl =
-                urlService.getOriginalUrl(shortCode);
+        var resolution =
+                urlService.resolveRedirect(shortCode);
 
         return ResponseEntity
                 .status(302)
                 .header(
                         HttpHeaders.LOCATION,
-                        longUrl
-                )
+                        resolution.longUrl())
+                .header(
+                        "X-Cache-Status",
+                        resolution.cacheStatus().name())
                 .build();
     }
 }

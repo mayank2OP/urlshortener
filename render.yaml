@@ -1,0 +1,39 @@
+# Render Blueprint — https://render.com/docs/blueprint-spec
+# Existing service: https://linkforge-mayank.onrender.com
+# After pushing to GitHub, use Dashboard → Blueprint → sync, or create services from this file.
+
+services:
+  - type: web
+    name: linkforge
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    region: oregon
+    healthCheckPath: /health
+    envVars:
+      - key: APP_BASE_URL
+        value: https://linkforge-mayank.onrender.com
+      - key: REDIS_ENABLED
+        value: "true"
+      - key: TRUST_FORWARDED_HEADERS
+        value: "true"
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: linkforge-redis
+          property: connectionString
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+
+  - type: keyvalue
+    name: linkforge-redis
+    plan: free
+    region: oregon
+    maxmemoryPolicy: allkeys-lru
+    ipAllowList: []

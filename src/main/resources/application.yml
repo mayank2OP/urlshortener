@@ -1,0 +1,33 @@
+server:
+  forward-headers-strategy: framework
+
+app:
+  redis:
+    # Set true when Redis is available (Docker Compose, Render Key Value, or local Redis).
+    enabled: ${REDIS_ENABLED:false}
+  cache:
+    redirect-ttl: ${CACHE_REDIRECT_TTL:1h}
+    negative-ttl: ${CACHE_NEGATIVE_TTL:60s}
+  rate-limit:
+    redirect-per-ip-per-minute: ${RATE_LIMIT_REDIRECT_PER_IP:100}
+    api-per-user-per-minute: ${RATE_LIMIT_API_PER_USER:20}
+    auth-per-ip-per-minute: ${RATE_LIMIT_AUTH_PER_IP:10}
+    fail-open: ${RATE_LIMIT_FAIL_OPEN:true}
+  proxy:
+    trust-forwarded-headers: ${TRUST_FORWARDED_HEADERS:true}
+
+spring:
+  data:
+    redis:
+      # Render Key Value injects REDIS_URL (often rediss://). Host/port used when URL is unset.
+      url: ${REDIS_URL:}
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      ssl:
+        enabled: ${REDIS_SSL:false}
+      timeout: 2s
+management:
+  health:
+    redis:
+      enabled: false

@@ -65,6 +65,7 @@ public class SecurityConfig {
                         auth
                                 .requestMatchers(
                                         "/",
+                                        "/health",
                                         "/register",
                                         "/dashboard",
 
